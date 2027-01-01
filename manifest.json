@@ -1,0 +1,18 @@
+{
+  "version": "e4a7734b4bc95e1f",
+  "base": "https://raw.githubusercontent.com/sirsolarpoweredsmile/Mischievous-Cheeses/f79dc3017c7d03a85ddf136fa910d67015a2c43e/game/",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "18a7a83c0ed004dc2ea0d14fc19e38a258ffbe769bbc5bf923a654fcc7c0f2b0"
+    },
+    {
+      "path": "music.mp3",
+      "sha256": "3447e31d900696e592d38a42384a41ec7458c77476c091958911d4e0d1263805"
+    },
+    {
+      "path": "stage.mp3",
+      "sha256": "4a0a01e8f8e46e708d68498e93eb2b9e7cad94636a1def5cf30a5440f1f20f8a"
+    }
+  ]
+}
