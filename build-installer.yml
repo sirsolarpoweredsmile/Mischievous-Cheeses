@@ -1,0 +1,23 @@
+name: Build installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Point the app at this repository
+        shell: bash
+        run: echo "{ \"manifestUrl\": \"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/manifest.json\" }" > app/config.json
+      - run: npm install
+      - run: npm test
+      - run: npm run dist
+      - name: Attach the installer to a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "installer-$GITHUB_RUN_NUMBER" dist/MischiveousCheeses-Setup.exe --title "Installer $GITHUB_RUN_NUMBER" --notes "Run this once. Game updates arrive by themselves."
