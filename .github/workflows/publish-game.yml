@@ -14,12 +14,45 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/make-manifest.js "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/game/"
-      - run: |
+      - name: Put files into their folders
+        run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p app game scripts test build
+          move() { if [ -f "$1" ]; then mv -f "$1" "$2/"; fi; }
+          for f in main.js preload.js updater.js config.json; do move $f app; done
+          for f in index.html music.mp3 stage.mp3; do move $f game; done
+          move make-manifest.js scripts
+          move updater.test.js test
+          move icon.ico build
+          printf 'game/** -text\n' > .gitattributes
+          git add -A -- . ':!.github'
+          git diff --cached --quiet || { git commit -m "Organise files"; git push; }
+      - run: node scripts/make-manifest.js "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$(git rev-parse HEAD)/game/"
+      - run: |
           git add manifest.json
           git diff --cached --quiet && exit 0
           git commit -m "Update manifest"
           git pull --rebase
           git push
+  installer:
+    if: github.event_name == 'workflow_dispatch'
+    needs: manifest
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Point the app at this repository
+        shell: bash
+        run: |
+          echo "{ \"manifestUrl\": \"https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/manifest.json\" }" > app/config.json
+      - run: npm install
+      - run: npm test
+      - run: npm run dist
+      - name: Attach the installer to a release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "installer-$GITHUB_RUN_NUMBER" dist/MischiveousCheeses-Setup.exe --title "Installer $GITHUB_RUN_NUMBER" --notes "Run this once. Game updates arrive by themselves."
